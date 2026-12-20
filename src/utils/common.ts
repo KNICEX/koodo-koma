@@ -71,6 +71,14 @@ export const supportedFormats = [
   ".ofd",
   ".caj",
 ];
+
+export const isComicBook = (
+  book: Pick<Book, "key" | "format" | "name" | "path">
+) => {
+  if (!book || !book.key) return false;
+  if ((book.format || "").toUpperCase() === "COLLECTION") return false;
+  return ConfigService.getAllListConfig("mangaBooks").includes(book.key);
+};
 export interface HighlightValue {
   styleType: string;
   color: string;

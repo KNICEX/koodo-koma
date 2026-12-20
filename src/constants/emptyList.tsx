@@ -10,6 +10,11 @@ export const emptyList = [
     sub: "Right click on any book and click Add to favorite to add it to your favorite books",
   },
   {
+    mode: "manga",
+    main: "No comics yet",
+      sub: "Add books to comics manually from the book menu or selection toolbar.",
+  },
+  {
     mode: "bookmark",
     main: "Empty bookmark",
     sub: "Move your mouse on the top edge of the reader",

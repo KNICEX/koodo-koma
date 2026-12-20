@@ -15,6 +15,7 @@ import {
 import { useAppStore } from "../../store/useAppStore";
 
 import BookModel from "../../models/Book";
+import ComicTaskStatus from "../comicTaskStatus";
 
 export interface BookCoverProps {
   book: BookModel;
@@ -94,7 +95,7 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
         ? e.clientY
         : e.clientY - 200,
       CONTEXT_MENU_WIDTH,
-      estimateMenuHeight(10)
+      estimateMenuHeight(12)
     );
     setLeft(pos.left);
     setTop(pos.top);
@@ -262,14 +263,8 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
               }}
               style={
                 props.isSelected
-                  ? {
-                      right: "272px",
-                      top: "30px",
-                      opacity: 1,
-                    }
+                  ? { opacity: 1 }
                   : {
-                      right: "272px",
-                      top: "30px",
                       color: "#eee",
                     }
               }
@@ -288,6 +283,9 @@ const BookCoverItem: React.FC<BookCoverProps> = (props) => {
             ? getFileNameWithoutExtension(props.book.path, props.book.name)
             : props.book.name}
         </p>
+        <div className="book-cover-task-status">
+          <ComicTaskStatus bookKey={props.book.key} compact reserveSpace />
+        </div>
         <p className="book-cover-item-author">
           <Trans>Author</Trans>:&nbsp;
           <Trans>{props.book.author || "Unknown author"}</Trans>

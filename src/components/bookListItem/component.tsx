@@ -15,6 +15,7 @@ import {
 import { useAppStore } from "../../store/useAppStore";
 
 import BookModel from "../../models/Book";
+import ComicTaskStatus from "../comicTaskStatus";
 
 export interface BookItemProps {
   book: BookModel;
@@ -92,7 +93,7 @@ const BookListItem: React.FC<BookItemProps> = (props) => {
         ? e.clientY
         : e.clientY - 200,
       CONTEXT_MENU_WIDTH,
-      estimateMenuHeight(10)
+      estimateMenuHeight(12)
     );
     setLeft(pos.left);
     setTop(pos.top);
@@ -233,6 +234,7 @@ const BookListItem: React.FC<BookItemProps> = (props) => {
               {ConfigService.getReaderConfig("isUseOriginalName") === "yes"
                 ? getFileNameWithoutExtension(props.book.path, props.book.name)
                 : props.book.name}
+              <ComicTaskStatus bookKey={props.book.key} compact />
             </div>
           </div>
 

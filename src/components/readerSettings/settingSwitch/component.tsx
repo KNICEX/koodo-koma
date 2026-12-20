@@ -5,6 +5,7 @@ import { ConfigService } from "../../../assets/lib/kookit-extra-browser.min";
 import { readerSettingList } from "../../../constants/settingList";
 import toast from "react-hot-toast";
 import {
+  isComicBook,
   isReadingRawPDF,
   isRevertDirectionBook,
   isStartFromEvenSupported,
@@ -12,6 +13,7 @@ import {
 import BookUtil from "../../../utils/file/bookUtil";
 import SwitchRow from "../switchRow";
 import { useAppStore } from "../../../store/useAppStore";
+import { useComicTaskStore } from "../../../store/useComicTaskStore";
 
 export interface SettingSwitchProps {
   group?: string;
@@ -25,6 +27,7 @@ const SettingSwitch = (props: SettingSwitchProps) => {
   const handleHideBackground = useAppStore((s) => s.handleHideBackground);
   const handleShowBorder = useAppStore((s) => s.handleShowBorder);
   const handleBackgroundColor = useAppStore((s) => s.handleBackgroundColor);
+  const comicTask = useComicTaskStore((s) => s.tasks[currentBook?.key]);
   const { t } = useTranslation();
   const [state, setState] = useState<Record<string, any>>({
     isBold: ConfigService.getReaderConfig("isBold") === "yes",
@@ -54,7 +57,18 @@ const SettingSwitch = (props: SettingSwitchProps) => {
     isSeperateStyle: ConfigService.getAllListConfig(
       "seperateStyleBooks"
     ).includes(currentBook?.key),
+    isComicPanelReading:
+      comicTask?.status === "completed" &&
+      !ConfigService.getAllListConfig("comicPanelReadingDisabledBooks").includes(
+        currentBook?.key
+      ),
+    isComicPanelReadingLTR: ConfigService.getAllListConfig(
+      "comicPanelReadingLTRBooks"
+    ).includes(currentBook?.key),
   });
+
+  const isComicPanelReadingReady =
+    comicTask?.status === "completed";
 
   useEffect(() => {
     setState((prev) => ({
@@ -67,8 +81,16 @@ const SettingSwitch = (props: SettingSwitchProps) => {
       ).includes(currentBook?.key),
       // 从右往左翻页按书保存，切换书籍后重新读取当前书籍的开关状态
       isRevertDirection: isRevertDirectionBook(currentBook?.key),
+      isComicPanelReading:
+        comicTask?.status === "completed" &&
+        !ConfigService.getAllListConfig(
+          "comicPanelReadingDisabledBooks"
+        ).includes(currentBook?.key),
+      isComicPanelReadingLTR: ConfigService.getAllListConfig(
+        "comicPanelReadingLTRBooks"
+      ).includes(currentBook?.key),
     }));
-  }, [currentBook?.key]);
+  }, [currentBook?.key, comicTask?.status]);
 
   const _handleChange = (stateName: string) => {
     const next = !state[stateName];
@@ -93,6 +115,70 @@ const SettingSwitch = (props: SettingSwitchProps) => {
     <>
       {isMoreGroup && (
         <>
+          {isComicBook(currentBook) && (
+            <SwitchRow
+              variant="panel"
+              title={<Trans>Read by panels</Trans>}
+              isEnabled={state.isComicPanelReading}
+              onClick={() => {
+                if (!isComicPanelReadingReady) {
+                  toast.error(t("Segment the comic before reading by panels"));
+                  return;
+                }
+                const next = !state.isComicPanelReading;
+                if (next) {
+                  ConfigService.deleteListConfig(
+                    currentBook.key,
+                    "comicPanelReadingDisabledBooks"
+                  );
+                } else {
+                  ConfigService.setListConfig(
+                    currentBook.key,
+                    "comicPanelReadingDisabledBooks"
+                  );
+                }
+                setState((prev) => ({
+                  ...prev,
+                  isComicPanelReading: next,
+                }));
+                toast(t("Change successful"));
+                setTimeout(() => {
+                  renderBookFunc();
+                }, 500);
+              }}
+            />
+          )}
+          {isComicBook(currentBook) && (
+            <SwitchRow
+              variant="panel"
+              title={`${t("Panel reading direction")} (${t(
+                state.isComicPanelReadingLTR ? "LTR" : "RTL"
+              )})`}
+              isEnabled={state.isComicPanelReadingLTR}
+              onClick={() => {
+                const next = !state.isComicPanelReadingLTR;
+                if (next) {
+                  ConfigService.setListConfig(
+                    currentBook.key,
+                    "comicPanelReadingLTRBooks"
+                  );
+                } else {
+                  ConfigService.deleteListConfig(
+                    currentBook.key,
+                    "comicPanelReadingLTRBooks"
+                  );
+                }
+                setState((prev) => ({
+                  ...prev,
+                  isComicPanelReadingLTR: next,
+                }));
+                toast(t("Change successful"));
+                setTimeout(() => {
+                  renderBookFunc();
+                }, 500);
+              }}
+            />
+          )}
           <div style={{ margin: "20px", textAlign: "center" }}>
             <span
               style={{

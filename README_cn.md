@@ -185,6 +185,8 @@ sudo snap install koodo-reader
    yarn dev
    ```
 
+   在 Windows x64 上调试漫画分镜切分时，安装依赖后先运行一次 `yarn setup:koma`。脚本会下载并校验指定版本的 koma-core，缓存在 `assets/koma-core/`。打包 Windows 应用时会自动执行这一步，安装后可离线切分。macOS、Linux 和网页构建会跳过该步骤。
+
 3. 运行以下代码进入网页模式
 
    ```

@@ -93,6 +93,11 @@ const INVOKE_CHANNELS = new Set([
   "untar-file",
   "list-zip-file",
   "unzip-file",
+  "comic-segment-start",
+  "comic-segment-page",
+  "comic-segment-finish",
+  "comic-segment-cancel",
+  "comic-segment-manifest",
 ]);
 const SEND_CHANNELS = new Set([
   "reader-close-ready",

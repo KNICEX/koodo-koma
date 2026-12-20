@@ -41,6 +41,7 @@ import {
   getTextRules,
   getZipBuffer,
   getZipEntries,
+  isComicBook,
   isFixedLayoutComic,
   isPaginatedBook,
   isReadingAidMode,
@@ -71,6 +72,8 @@ import { getBuiltinEngineOcrWorker } from "../../utils/reader/builtinOcrUtil";
 import { resolveStoredPlugin } from "../../utils/plugins/records";
 import type { PluginConfig } from "../../utils/plugins/types";
 import { useAppStore } from "../../store/useAppStore";
+import ComicPanelReader from "../../components/comicPanelReader";
+import { useComicTaskStore } from "../../store/useComicTaskStore";
 
 import BookModel from "../../models/Book";
 
@@ -149,6 +152,14 @@ const Viewer = (props: ViewerProps) => {
   const handleScale = useAppStore((s) => s.handleScale);
   const handleReaderMode = useAppStore((s) => s.handleReaderMode);
   const handleBackgroundColor = useAppStore((s) => s.handleBackgroundColor);
+  const comicTask = useComicTaskStore((s) => s.tasks[currentBook?.key]);
+  const isComicPanelReadingDisabled = ConfigService.getAllListConfig(
+    "comicPanelReadingDisabledBooks"
+  ).includes(currentBook?.key);
+  const isComicPanelReading =
+    isComicBook(currentBook) &&
+    comicTask?.status === "completed" &&
+    !isComicPanelReadingDisabled;
 
   const connected = {
     currentBook,
@@ -643,7 +654,7 @@ const Viewer = (props: ViewerProps) => {
       collectionUtil.getRecentBookKey(propsRef.current.currentBook.key),
       "recentBooks"
     );
-    document.title = name + " - Koodo Reader";
+    document.title = name + " - Koodo-koma Reader";
   };
 
   const handleRest = async (rendition: any) => {
@@ -1074,6 +1085,12 @@ const Viewer = (props: ViewerProps) => {
               }
         }
       ></div>
+      {isComicPanelReading && htmlBook && (
+        <ComicPanelReader
+          bookKey={currentBook.key}
+          rendition={htmlBook.rendition}
+        />
+      )}
       <PageWidget />
       {(isHideBackground && !readerBackgroundImage) ||
       textOrientation === "vertical" ||

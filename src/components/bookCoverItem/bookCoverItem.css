@@ -39,10 +39,26 @@
   cursor: pointer;
   /* overflow: hidden; */
   float: left;
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   border-radius: 3px;
+}
+.book-cover-task-status {
+  width: 240px;
+  height: 18px;
+  margin-left: 160px;
+  float: left;
+}
+.book-cover-task-status .comic-task-status-slot {
+  width: 100%;
+  margin-left: 0;
+}
+.book-cover-item-cover .book-selected-icon {
+  top: auto !important;
+  right: 8px !important;
+  bottom: 8px;
 }
 .book-cover-item-title {
   width: 240px;

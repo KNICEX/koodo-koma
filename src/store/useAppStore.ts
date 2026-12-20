@@ -29,7 +29,7 @@ import { resolveStoredPlugin } from "../utils/plugins/records";
 import { NATURAL_VOICE_SAPI_ADAPTER_PLUGIN_KEY } from "../utils/plugins/catalog";
 import type { PluginConfig, PluginVoice } from "../utils/plugins/types";
 import { handleExitApp } from "../utils/request/common";
-import { HighlightValue } from "../utils/common";
+import { HighlightValue, isComicBook } from "../utils/common";
 import { getCollectionPercentageNumber } from "../utils/reader/bookConfigCache";
 import toast from "react-hot-toast";
 
@@ -578,6 +578,20 @@ export const useAppStore = create<AppState>()((set, get) => {
       let books = bookList.filter(
         (item: { key: string }) => !deletedBookKeys.includes(item.key)
       );
+      if (get().sidebar.mode === "manga") {
+        const allBookRecords = (await DatabaseService.getAllRecords(
+          "books"
+        )) as BookModel[];
+        const recordMap = new Map(
+          allBookRecords.map((book) => [book.key, book])
+        );
+        books = books
+          .filter((item) => {
+            const record = recordMap.get(item.key);
+            return record ? isComicBook(record) : false;
+          })
+          .map((item) => recordMap.get(item.key) || item);
+      }
       get().handleBooks(books as BookModel[]);
       get().handleDeletedBooks(
         deletedBookKeys.map((key) => ({ key })) as BookModel[]

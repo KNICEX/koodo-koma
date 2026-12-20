@@ -115,14 +115,15 @@
     "test:e2e": "playwright test",
     "ele": "electron .",
     "dev": "concurrently \"cross-env BROWSER=none npm start\" \"wait-on http://127.0.0.1:3000/ && nodemon --watch main.js --watch src/utils/plugins/main --ext js --exec electron .\"",
+    "setup:koma": "node scripts/setup-koma.js",
     "release": "electron-builder",
     "prerelease": "yarn build",
     "postinstall": "node scripts/patch-nan.js && electron-builder install-app-deps",
     "rebuild": "electron-rebuild -f -w better-sqlite3"
   },
   "build": {
-    "appId": "xyz.960960.koodo",
-    "productName": "Koodo Reader",
+    "appId": "xyz.960960.koodo.koma",
+    "productName": "Koodo-koma Reader",
     "copyright": "Copyright (c) 2020-2025 ${author}",
     "files": [
       "build/**/*",
@@ -168,6 +169,7 @@
       "node_modules/side-channel/**",
       "node_modules/uuid/**"
     ],
+    "beforePack": "./scripts/setup-koma.js",
     "extraResources": [
       {
         "from": "assets/macos",
@@ -310,6 +312,27 @@
       "artifactName": "${productName}-${version}-${arch}.${ext}"
     },
     "win": {
+      "extraResources": [
+        {
+          "from": "assets/koma-core",
+          "to": "koma-core",
+          "filter": [
+            "device.txt",
+            "koma-layout-worker.exe",
+            "libgcc_s_seh-1.dll",
+            "libopencv_core4130.dll",
+            "libopencv_imgcodecs4130.dll",
+            "libopencv_imgproc4130.dll",
+            "libstdc++-6.dll",
+            "libwinpthread-1.dll",
+            "models/segment/layout-unet.onnx",
+            "models/segment/PP-OCRv5_server_det.onnx",
+            "runtime/dml/DirectML.dll",
+            "runtime/dml/onnxruntime.dll",
+            "runtime/dml/onnxruntime_providers_shared.dll"
+          ]
+        }
+      ],
       "target": [
         {
           "target": "nsis",
@@ -375,13 +398,13 @@
       "publisher": "CN=0AEAD7C6-DF4A-4D05-8FA0-D816D7DE37FF",
       "publisherDisplayName": "App by Troye",
       "artifactName": "${productName}-${version}-${arch}.${ext}",
-      "displayName": "Koodo Reader",
+      "displayName": "Koodo-koma Reader",
       "backgroundColor": "transparent"
     },
     "nsis": {
       "artifactName": "${productName}-${version}-${arch}.${ext}",
-      "oneClick": true,
-      "allowToChangeInstallationDirectory": false,
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
       "buildUniversalInstaller": false,
       "include": "assets/windows/installer.nsh"
     },

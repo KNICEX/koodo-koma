@@ -1,0 +1,70 @@
+.comic-task-status-slot {
+  display: block;
+  width: 80%;
+  height: 18px;
+  margin-left: 10%;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.comic-task-status-slot .comic-task-status {
+  margin-left: 0;
+  vertical-align: top;
+}
+
+.comic-task-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(80, 80, 80, 0.08);
+  color: #777;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.comic-task-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.comic-task-status-running,
+.comic-task-status-queued {
+  color: #1d78d4;
+  background: rgba(29, 120, 212, 0.1);
+}
+
+.comic-task-status-completed {
+  color: #29845a;
+  background: rgba(41, 132, 90, 0.1);
+}
+
+.comic-task-status-failed {
+  color: #d34b4b;
+  background: rgba(211, 75, 75, 0.1);
+}
+
+.comic-task-status-cancelled {
+  color: #8a8a8a;
+}
+
+.comic-task-status-progress {
+  opacity: 0.8;
+}
+
+.comic-task-status.is-compact {
+  margin-left: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+.comic-task-status-slot .comic-task-status.is-compact {
+  margin-left: 0;
+}

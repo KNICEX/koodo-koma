@@ -3,12 +3,37 @@
   height: 100%;
 }
 
-.logo {
-  width: 125px;
+.logo-brand {
   position: absolute;
   top: 15px;
-  left: 70px;
+  left: 60px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   cursor: pointer;
+}
+.logo {
+  width: 101px;
+  height: auto;
+}
+.logo-koma {
+  margin-top: 10px;
+  color: #e49a2d;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+.logo-koma::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 2px 0;
+  border-radius: 50% 50% 50% 0;
+  background: currentColor;
+  transform: rotate(-45deg);
 }
 .side-menu-container-parent {
   position: relative;

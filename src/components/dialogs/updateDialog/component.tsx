@@ -172,7 +172,7 @@ const UpdateInfo = () => {
             >
               <div
                 className="new-version-open"
-                onClick={() => {
+                onClick={async () => {
                   if (isWindows) {
                     const ipcRenderer = window.electronAPI;
                     if (!isDownloading) {
@@ -190,9 +190,13 @@ const UpdateInfo = () => {
                           );
                         }
                       );
-                      ipcRenderer.invoke("update-win-app", {
+                      const started = await ipcRenderer.invoke("update-win-app", {
                         version: updateLog.version,
                       });
+                      if (!started) {
+                        setIsDownloading(false);
+                        toast.error(t("Download failed"));
+                      }
                     } else {
                       ipcRenderer.invoke("cancel-download-app", {});
                       setIsDownloading(false);

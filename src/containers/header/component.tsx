@@ -6,7 +6,6 @@ import SearchBox from "../../components/searchBox";
 import ImportLocal from "../../components/importLocal";
 import {
   ConfigService,
-  KookitConfig,
   KOReaderUtil,
   CollectionUtil,
 } from "../../assets/lib/kookit-extra-browser.min";
@@ -26,6 +25,7 @@ import ConfigUtil from "../../utils/file/configUtil";
 import DatabaseService from "../../utils/storage/databaseService";
 import CoverUtil from "../../utils/file/coverUtil";
 import BookUtil from "../../utils/file/bookUtil";
+import { syncComicManifests } from "../../utils/file/comicManifestSync";
 import {
   checkBrokenDatabase,
   checkMissingBook,
@@ -515,6 +515,7 @@ const Header = (props: HeaderProps) => {
         BookUtil,
         CoverUtil
       );
+      tasks.push(() => syncComicManifests());
       await SyncHelper.runTasksWithLimit(
         tasks,
         99,
@@ -1054,21 +1055,6 @@ const Header = (props: HeaderProps) => {
           </span>
         </div>
       ) : null}
-      {KookitConfig.CloudMode !== "production" ? (
-        <div className="header-report-container" style={{ right: "300px" }}>
-          <span
-            style={{
-              color: "red",
-              opacity: 1,
-              fontWeight: "bold",
-            }}
-          >
-            <Trans>TEST</Trans>
-            <span> </span>
-          </span>
-        </div>
-      ) : null}
-
       <ImportLocal
         {...({
           handleDrag: props.handleDrag,

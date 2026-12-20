@@ -18,6 +18,11 @@ const {
 const path = require("path");
 const { pathToFileURL, fileURLToPath } = require("url");
 const isDev = require("electron-is-dev");
+// Keep the custom build isolated from the official Koodo data directory.
+app.setPath(
+  "userData",
+  path.join(app.getPath("appData"), "koodo-koma-reader")
+);
 const Store = require("electron-store");
 const log = require("electron-log/main");
 const os = require("os");
@@ -30,6 +35,7 @@ const {
   getDirSize,
   normalizeFileData,
 } = require("./src/utils/main/fs-util");
+const { createComicSegmentService } = require("./src/utils/main/comic-segment-util");
 const yauzl = require("yauzl");
 const tarStream = require("tar-stream"); 
 const {
@@ -89,6 +95,11 @@ const getTempCacheDirPaths = () => [
   path.join(dirPath, "trans"),
   path.join(dataPath, "temp"),
 ];
+const comicSegmentService = createComicSegmentService({
+  appPath: app.getAppPath(),
+  resourcesPath: process.resourcesPath,
+  dataRoot: dataPath,
+});
 const customVoicePluginCache = new Map();
 const customVoiceSandbox = createCustomVoiceSandbox({
   appPath: app.getAppPath(),
@@ -642,7 +653,7 @@ const createTray = () => {
   tray = new Tray(trayIcon);
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: "Open Koodo Reader",
+      label: "Open Koodo-koma Reader",
       click: () => {
         if (mainWin) {
           mainWin.show();
@@ -658,7 +669,7 @@ const createTray = () => {
       },
     },
   ]);
-  tray.setToolTip("Koodo Reader");
+  tray.setToolTip("Koodo-koma Reader");
   tray.setContextMenu(contextMenu);
   tray.on("click", () => {
     if (mainWin) {
@@ -993,15 +1004,20 @@ const createMainWin = () => {
     await clearDiscordActivity();
   });
   ipcMain.handle("update-win-app", (event, config) => {
-    let fileName = `koodo-reader-installer.exe`;
+    let fileName = `koodo-koma-reader-installer.exe`;
     let supportedArchs = ["x64", "ia32", "arm64"];
     //get system arch
     let arch = os.arch();
     if (!supportedArchs.includes(arch)) {
-      return;
+      return false;
     }
 
-    let url = `https://dl.koodoreader.com/v${config.version}/Koodo-Reader-${config.version}-${arch}.exe`;
+    // TODO: Configure the Koodo-koma release URL before enabling in-app updates.
+    let url = "";
+    if (!url) {
+      console.warn("Windows updater URL is not configured");
+      return false;
+    }
     const https = require("https");
     const { spawn } = require("child_process");
     const file = fs.createWriteStream(path.join(app.getPath("temp"), fileName));
@@ -1069,6 +1085,7 @@ const createMainWin = () => {
       console.error("请求更新包失败:", err.message);
       file.destroy();
     });
+    return true;
   });
   ipcMain.handle("open-book", (event, config) => {
     let { url, isMergeWord, isAutoFullscreen, isAutoMaximize, isPreventSleep } =
@@ -1743,6 +1760,21 @@ const createMainWin = () => {
       }
     });
   });
+  ipcMain.handle("comic-segment-start", async (event, config) =>
+    comicSegmentService.start(config)
+  );
+  ipcMain.handle("comic-segment-page", async (event, config) =>
+    comicSegmentService.segmentPage(config)
+  );
+  ipcMain.handle("comic-segment-finish", async (event, config) =>
+    comicSegmentService.finish(config)
+  );
+  ipcMain.handle("comic-segment-cancel", async (event, config) => {
+    return await comicSegmentService.cancel(config);
+  });
+  ipcMain.handle("comic-segment-manifest", async (event, bookKey) =>
+    comicSegmentService.readManifestForClient(bookKey)
+  );
   // ---- Comic 压缩包（CBZ / CBT / CBR 等）按需解压 ----
   // list-*-file：列出压缩包内的条目名；*-file：把指定的条目按需解压到
   // dirPath/comic 目录，返回解压后的绝对路径列表。条目路径统一做穿越校验。
@@ -2514,6 +2546,7 @@ app.on("ready", async () => {
 });
 app.on("before-quit", () => {
   isQuitting = true;
+  comicSegmentService.stopAll();
   // 退出时中止还在进行的更新包下载，避免响应回调继续访问已销毁的主窗口
   if (downloadRequest) {
     downloadRequest.destroy();

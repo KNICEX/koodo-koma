@@ -20,6 +20,7 @@ import {
 import DatabaseService from "../../utils/storage/databaseService";
 import { preCacheAllBooks } from "../../utils/common";
 import { useAppStore } from "../../store/useAppStore";
+import { useComicTaskStore } from "../../store/useComicTaskStore";
 
 export interface BookListState {
   isShowExport: boolean;
@@ -41,12 +42,15 @@ const SelectBook = () => {
   const handleSelectBook = useAppStore((s) => s.handleSelectBook);
   const handleAddDialog = useAppStore((s) => s.handleAddDialog);
   const handleSelectedBooks = useAppStore((s) => s.handleSelectedBooks);
+  const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleAddCollectionDialog = useAppStore(
     (s) => s.handleAddCollectionDialog
   );
   const handleCollectionDialogBooks = useAppStore(
     (s) => s.handleCollectionDialogBooks
   );
+  const startComicTask = useComicTaskStore((s) => s.startTask);
+  const openComicTaskDrawer = useComicTaskStore((s) => s.openDrawer);
   const { t } = useTranslation();
   const [state, setState] = useState<BookListState>({
     isShowExport: false,
@@ -158,6 +162,55 @@ const SelectBook = () => {
             }}
           >
             <Trans>Add to favorite</Trans>
+          </span>
+          <span
+            className="book-manage-title"
+            onClick={() => {
+              const bookKeys = filterNonCollectionKeys(selectedBooks);
+              if (bookKeys.length === 0) {
+                toast(t("Nothing to add"));
+                return;
+              }
+              bookKeys.forEach((key) => {
+                ConfigService.setListConfig(key, "mangaBooks");
+              });
+              handleSelectBook(false);
+              handleSelectedBooks([]);
+              handleFetchBooks();
+              toast.success(t("Added to comics"));
+            }}
+          >
+            <Trans>Add to comics</Trans>
+          </span>
+          <span
+            className="book-manage-title"
+            onClick={async () => {
+              const bookKeys = filterNonCollectionKeys(selectedBooks).filter(
+                (key) =>
+                  ConfigService.getAllListConfig("mangaBooks").indexOf(key) > -1
+              );
+              if (bookKeys.length === 0) {
+                toast(t("Select comics first"));
+                return;
+              }
+              const records = await DatabaseService.getRecordsByKeys(
+                bookKeys,
+                "books"
+              );
+              records.forEach((book) => {
+                startComicTask({
+                  key: book.key,
+                  name: book.name,
+                  page: book.page,
+                });
+              });
+              handleSelectBook(false);
+              handleSelectedBooks([]);
+              openComicTaskDrawer();
+              toast.success(t("Added to segmentation queue"));
+            }}
+          >
+            <Trans>Start segmentation</Trans>
           </span>
           <span
             className="book-manage-title"

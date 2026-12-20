@@ -24,8 +24,9 @@ import { Trans } from "react-i18next";
 import Book from "../../../models/Book";
 import { isElectron } from "react-device-detect";
 import DatabaseService from "../../../utils/storage/databaseService";
-import { throttle } from "../../../utils/common";
+import { isComicBook, throttle } from "../../../utils/common";
 import { useAppStore } from "../../../store/useAppStore";
+import { useComicTaskStore } from "../../../store/useComicTaskStore";
 import {
   buildRowOffsets,
   getAveragePitch,
@@ -84,9 +85,14 @@ const BookList = () => {
   const isSearch = useAppStore((s) => s.manager.isSearch);
   const isSelectBook = useAppStore((s) => s.manager.isSelectBook);
   const viewMode = useAppStore((s) => s.manager.viewMode);
+  const comicTasks = useComicTaskStore((s) => s.tasks);
+  const openComicTaskDrawer = useComicTaskStore((s) => s.openDrawer);
   const handleFetchBooks = useAppStore((s) => s.handleFetchBooks);
   const handleLoadMore = useAppStore((s) => s.handleLoadMore);
   const { t } = useTranslation();
+  const activeComicTaskCount = Object.values(comicTasks).filter(
+    (task) => task.status === "queued" || task.status === "running"
+  ).length;
   const scrollContainer = useRef<HTMLUListElement | null>(null);
   const [state, setState] = useState<BookListState>(() => ({
     favoriteBooks: Object.keys(ConfigService.getAllListConfig("favoriteBooks"))
@@ -259,6 +265,8 @@ const BookList = () => {
       ? "search"
       : shelfTitle
         ? "shelf"
+        : mode === "manga"
+          ? "manga"
         : mode === "favorite"
           ? "favorite"
           : isHideShelfBook
@@ -269,6 +277,8 @@ const BookList = () => {
         ? searchResults
         : bookMode === "shelf"
           ? handleShelf(books, shelfTitle)
+          : bookMode === "manga"
+            ? books.filter(isComicBook)
           : bookMode === "favorite"
             ? handleKeyFilter(
                 books,
@@ -372,21 +382,19 @@ const BookList = () => {
     const { books } = handleBooks();
     const displayedBooks = books.slice(0, displayedBooksCount);
 
-    const fullBooksData: Book[] = [];
-    for (let i = 0; i < displayedBooks.length; i++) {
-      const key = displayedBooks[i].key;
-      if (collectionUtil.isCollection(key)) {
-        const collection = collectionUtil.getCollection(key);
-        if (collection) {
-          fullBooksData.push(collectionUtil.getCollectionAsBook(collection));
+    const records = (await DatabaseService.getAllRecords("books")) as Book[];
+    const recordMap = new Map(records.map((book) => [book.key, book]));
+    const fullBooksData: Book[] = displayedBooks
+      .map((item) => {
+        if (collectionUtil.isCollection(item.key)) {
+          const collection = collectionUtil.getCollection(item.key);
+          return collection
+            ? collectionUtil.getCollectionAsBook(collection)
+            : null;
         }
-        continue;
-      }
-      const book = await DatabaseService.getRecord(key, "books");
-      if (book) {
-        fullBooksData.push(book);
-      }
-    }
+        return recordMap.get(item.key) || null;
+      })
+      .filter((book): book is Book => Boolean(book));
 
     if (loadToken !== loadTokenRef.current) {
       // 期间又发生了整表刷新，这份数据已过期
@@ -424,23 +432,19 @@ const BookList = () => {
       );
 
       const newBooks = books.slice(displayedBooksCount, newDisplayedBooksCount);
-      const newFullBooksData: Book[] = [];
-      for (let i = 0; i < newBooks.length; i++) {
-        const key = newBooks[i].key;
-        if (collectionUtil.isCollection(key)) {
-          const collection = collectionUtil.getCollection(key);
-          if (collection) {
-            newFullBooksData.push(
-              collectionUtil.getCollectionAsBook(collection)
-            );
+      const records = (await DatabaseService.getAllRecords("books")) as Book[];
+      const recordMap = new Map(records.map((book) => [book.key, book]));
+      const newFullBooksData: Book[] = newBooks
+        .map((item) => {
+          if (collectionUtil.isCollection(item.key)) {
+            const collection = collectionUtil.getCollection(item.key);
+            return collection
+              ? collectionUtil.getCollectionAsBook(collection)
+              : null;
           }
-          continue;
-        }
-        const book = await DatabaseService.getRecord(key, "books");
-        if (book) {
-          newFullBooksData.push(book);
-        }
-      }
+          return recordMap.get(item.key) || null;
+        })
+        .filter((book): book is Book => Boolean(book));
 
       if (loadToken !== loadTokenRef.current) {
         // 列表在这期间被整表刷新，这一页已过期；重置逻辑已把 isLoadingMore 置回 false
@@ -757,6 +761,22 @@ const BookList = () => {
               className="book-card-scale-slider"
               title="Adjust cover size"
             />
+          )}
+          {mode === "manga" && (
+            <button
+              type="button"
+              className="manga-task-button"
+              onClick={openComicTaskDrawer}
+              aria-label={t("Segmentation tasks")}
+            >
+              <span className="icon-image" />
+              <span>{t("Segmentation tasks")}</span>
+              {activeComicTaskCount > 0 && (
+                <span className="manga-task-button-badge">
+                  {activeComicTaskCount > 99 ? "99+" : activeComicTaskCount}
+                </span>
+              )}
+            </button>
           )}
           <div className="book-list-total-page">
             <Trans i18nKey="Total books" count={totalBookCount}>

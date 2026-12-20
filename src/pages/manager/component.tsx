@@ -37,6 +37,7 @@ import {
 } from "../../utils/reader/bookDrag";
 import Footer from "../../components/footer";
 import ProtectionOverlay from "../../components/protection";
+import ComicTaskDrawer from "../../components/comicTaskDrawer";
 import { useAppStore } from "../../store/useAppStore";
 
 const collectionUtil = new CollectionUtil(ConfigService);
@@ -482,6 +483,7 @@ const Manager = () => {
       {isOpenCollectionDialog && <CollectionDialog />}
       {isOpenCollectionDetailDialog && <CollectionDetailDialog />}
       {isOpenAddCollectionDialog && <AddCollectionDialog />}
+      <ComicTaskDrawer />
       {(!books || books.length === 0) && state.totalBooks ? null : (
         <Routes>
           {routes.map((ele) => (

@@ -14,6 +14,7 @@ import {
 import { useAppStore } from "../../store/useAppStore";
 
 import BookModel from "../../models/Book";
+import ComicTaskStatus from "../comicTaskStatus";
 
 export interface BookCardProps {
   book: BookModel;
@@ -97,7 +98,7 @@ const BookCardItem: React.FC<BookCardProps> = (props) => {
       x,
       y,
       CONTEXT_MENU_WIDTH,
-      estimateMenuHeight(10)
+      estimateMenuHeight(12)
     );
     setLeft(pos.left);
     setTop(pos.top);
@@ -229,25 +230,25 @@ const BookCardItem: React.FC<BookCardProps> = (props) => {
               ></img>
             </BookCoverFrame>
           )}
+          {isSelectBook || isHover ? (
+            <span
+              className="icon-message book-selected-icon"
+              onMouseEnter={() => {
+                setIsHover(true);
+              }}
+              onClick={(event) => {
+                handleSelectIconClick(event);
+              }}
+              style={
+                props.isSelected
+                  ? { opacity: 1 }
+                  : {
+                      color: "#eee",
+                    }
+              }
+            ></span>
+          ) : null}
         </div>
-        {isSelectBook || isHover ? (
-          <span
-            className="icon-message book-selected-icon"
-            onMouseEnter={() => {
-              setIsHover(true);
-            }}
-            onClick={(event) => {
-              handleSelectIconClick(event);
-            }}
-            style={
-              props.isSelected
-                ? { opacity: 1 }
-                : {
-                    color: "#eee",
-                  }
-            }
-          ></span>
-        ) : null}
 
         <p className="book-item-title">
           {!isBookOffline && (
@@ -257,6 +258,7 @@ const BookCardItem: React.FC<BookCardProps> = (props) => {
             ? getFileNameWithoutExtension(props.book.path, props.book.name)
             : props.book.name}
         </p>
+        <ComicTaskStatus bookKey={props.book.key} compact reserveSpace />
         <div className="reading-progress-icon">
           <div style={{ position: "relative", left: "4px" }}>
             {percentage && !isNaN(parseFloat(percentage))

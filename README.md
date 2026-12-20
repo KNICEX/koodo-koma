@@ -184,6 +184,8 @@ Make sure that you have installed yarn and git
    yarn dev
    ```
 
+   To develop comic panel segmentation on Windows x64, run `yarn setup:koma` once after installing dependencies. It downloads and verifies the pinned koma-core release and caches it in `assets/koma-core/`. Windows packaging runs this step automatically so segmentation works offline after installation. macOS, Linux and web builds skip this step.
+
 3. Enter web mode
 
    ```

@@ -8,6 +8,7 @@ export const routes = [
   { path: "note", component: NoteList },
   { path: "highlight", component: NoteList },
   { path: "home", component: BookList },
+  { path: "manga", component: BookList },
   { path: "shelf", component: BookList },
   { path: "favorite", component: BookList },
   { path: "trash", component: DeletedBookList },

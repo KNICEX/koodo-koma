@@ -1,6 +1,7 @@
 import toast from "react-hot-toast";
 import {
   ConfigService,
+  KookitConfig,
   ReaderRequest,
 } from "../../assets/lib/kookit-extra-browser.min";
 import i18n from "../../i18n";
@@ -97,6 +98,11 @@ export const getReaderRequest = async () => {
     ConfigService,
     getServerRegion()
   );
+  KookitConfig.CloudMode = "production";
+  readerRequest.baseUrl =
+    getServerRegion() === "china"
+      ? KookitConfig.CloudConfig.cloudCNUrl
+      : KookitConfig.CloudConfig.cloudUrl;
   return readerRequest;
 };
 export const resetReaderRequest = () => {

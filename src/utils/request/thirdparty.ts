@@ -18,6 +18,11 @@ export const getThirdpartyRequest = async () => {
     ConfigService,
     getServerRegion()
   );
+  KookitConfig.CloudMode = "production";
+  thirdpartyRequest.baseUrl =
+    getServerRegion() === "china"
+      ? KookitConfig.CloudConfig.cloudCNUrl
+      : KookitConfig.CloudConfig.cloudUrl;
   return thirdpartyRequest;
 };
 export const resetThirdpartyRequest = () => {

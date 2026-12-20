@@ -154,6 +154,11 @@ export const getUserRequest = async () => {
     return userRequest;
   }
   userRequest = new UserRequest(TokenService, ConfigService, getServerRegion());
+  KookitConfig.CloudMode = "production";
+  userRequest.baseUrl =
+    getServerRegion() === "china"
+      ? KookitConfig.CloudConfig.cloudCNUrl
+      : KookitConfig.CloudConfig.cloudUrl;
   return userRequest;
 };
 export const resetUserRequest = () => {

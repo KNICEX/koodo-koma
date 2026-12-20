@@ -88,6 +88,13 @@ const Sidebar = () => {
   }, [state.isCreateShelf]);
 
   useEffect(() => {
+    // BookList stays mounted while switching manager routes. Refresh the
+    // shared key list for every mode change so the previous directory cannot
+    // remain visible after navigation.
+    handleFetchBooks();
+  }, [mode, handleFetchBooks]);
+
+  useEffect(() => {
     // check for isOpenSortShelfDialog update the component
     if (prevIsOpenSortShelfDialog.current !== isOpenSortShelfDialog) {
       prevIsOpenSortShelfDialog.current = isOpenSortShelfDialog;
@@ -418,25 +425,31 @@ const Sidebar = () => {
           <span className="icon-menu sidebar-list"></span>
         </div>
 
-        <img
-          src={
-            ConfigService.getReaderConfig("appSkin") === "night" ||
-            (ConfigService.getReaderConfig("appSkin") === "system" &&
-              ConfigService.getReaderConfig("isOSNight") === "yes")
-              ? isAuthed
-                ? logoDarkPro
-                : logoDark
-              : isAuthed
-              ? logoLightPro
-              : logoLight
-          }
-          alt=""
+        <div
+          className="logo-brand"
           onClick={() => {
             handleJump(getWebsiteUrl());
           }}
           style={isCollapsed ? { display: "none" } : {}}
-          className="logo"
-        />
+          aria-label="Koodo-koma Reader"
+        >
+          <img
+            src={
+              ConfigService.getReaderConfig("appSkin") === "night" ||
+              (ConfigService.getReaderConfig("appSkin") === "system" &&
+                ConfigService.getReaderConfig("isOSNight") === "yes")
+                ? isAuthed
+                  ? logoDarkPro
+                  : logoDark
+                : isAuthed
+                ? logoLightPro
+                : logoLight
+            }
+            alt="Koodo-koma Reader"
+            className="logo"
+          />
+          <span className="logo-koma">koma</span>
+        </div>
         <div
           className="side-menu-container-parent"
           style={isCollapsed ? { width: "70px" } : {}}

@@ -19,6 +19,7 @@
   /* overflow: hidden; */
   display: flex;
   justify-content: center;
+  position: relative;
 
   border-radius: 2px;
 }
@@ -161,8 +162,8 @@
 }
 .book-selected-icon {
   position: absolute;
-  bottom: 60px;
-  right: 21px;
+  bottom: 8px;
+  right: 8px;
   font-size: 20px;
   color: #f87356;
   cursor: pointer;

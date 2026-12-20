@@ -5,6 +5,11 @@ export const sideMenu = [
     mode: "home",
   },
   {
+    name: "My Comics",
+    icon: "image",
+    mode: "manga",
+  },
+  {
     name: "Favorites",
     icon: "heart",
     mode: "favorite",

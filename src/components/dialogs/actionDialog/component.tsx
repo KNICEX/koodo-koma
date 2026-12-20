@@ -19,6 +19,8 @@ import {
   isCollectionFavorite,
   isFavoriteKey,
 } from "../../../utils/reader/bookConfigCache";
+import { isComicBook } from "../../../utils/common";
+import { useComicTaskStore } from "../../../store/useComicTaskStore";
 
 import BookModel from "../../../models/Book";
 
@@ -197,6 +199,48 @@ const ActionDialog = (props: Pick<ActionDialogProps, "left" | "top">) => {
     handleActionDialog(false);
     handleFetchBooks();
   };
+  const isManualComic = ConfigService.getAllListConfig("mangaBooks").includes(
+    currentBook.key
+  );
+  const isComic = isComicBook(currentBook);
+  const comicTask = useComicTaskStore((state) => state.tasks[currentBook.key]);
+  const startComicTask = useComicTaskStore((state) => state.startTask);
+  const openComicTaskDrawer = useComicTaskStore((state) => state.openDrawer);
+  const isComicTaskActive =
+    comicTask?.status === "queued" || comicTask?.status === "running";
+  const comicTaskActionLabel =
+    comicTask?.status === "completed"
+      ? "Retry segmentation"
+      : comicTask?.status === "failed" || comicTask?.status === "cancelled"
+        ? "Retry segmentation"
+        : isComicTaskActive
+          ? "View segmentation task"
+          : "Start segmentation";
+  const handleComicTaskAction = () => {
+    if (isComicTaskActive) {
+      openComicTaskDrawer();
+    } else {
+      startComicTask({
+        key: currentBook.key,
+        name: currentBook.name,
+        page: currentBook.page,
+      });
+      toast.success(t("Added to segmentation queue"));
+      openComicTaskDrawer();
+    }
+    handleActionDialog(false);
+  };
+  const handleToggleComic = () => {
+    if (isComic || isManualComic) {
+      ConfigService.deleteListConfig(currentBook.key, "mangaBooks");
+      toast.success(t("Removed from comics"));
+    } else {
+      ConfigService.setListConfig(currentBook.key, "mangaBooks");
+      toast.success(t("Added to comics"));
+    }
+    handleActionDialog(false);
+    handleFetchBooks();
+  };
   const handleMoreAction = (isShow: boolean) => {
     updateState({ isShowExport: isShow });
   };
@@ -306,6 +350,30 @@ const ActionDialog = (props: Pick<ActionDialogProps, "left" | "top">) => {
               )}
             </p>
           </div>
+          {!isCollection && (
+            <div
+              className="action-dialog-add"
+              onClick={handleToggleComic}
+            >
+              <span className="icon-image view-icon"></span>
+              <p className="action-name">
+                <Trans>
+                  {isComic ? "Remove from comics" : "Add to comics"}
+                </Trans>
+              </p>
+            </div>
+          )}
+          {!isCollection && isComic && (
+            <div
+              className="action-dialog-add"
+              onClick={handleComicTaskAction}
+            >
+              <span className="icon-image view-icon"></span>
+              <p className="action-name">
+                <Trans>{comicTaskActionLabel}</Trans>
+              </p>
+            </div>
+          )}
           <div
             className="action-dialog-add"
             onClick={() => {
