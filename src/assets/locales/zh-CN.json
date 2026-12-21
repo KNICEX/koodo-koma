@@ -16,6 +16,8 @@
   "Segmenting": "切分中",
   "Panels ready": "分镜已完成",
   "Segmentation failed": "切分失败",
+  "KOMA_MAC_UNSUPPORTED": "漫画分镜切分需要 Apple Silicon 版应用和 macOS 13.4 或更高版本。",
+  "KOMA_RUNTIME_MISSING": "缺少 koma-core 运行文件。本地开发时请运行 yarn setup:koma。",
   "Comic segmentation is only supported for comic books": "仅支持漫画书籍进行分镜切分",
   "Cancelled": "已取消",
   "Cancel task": "取消任务",

@@ -324,7 +324,10 @@ export const runComicTask = async (task: ComicTask) => {
     if (shouldStopTask(task)) return;
     useComicTaskStore.getState().updateTask(task.bookKey, {
       status: "failed",
-      errorMessage: message,
+      // Electron prefixes errors thrown by IPC handlers with the channel name.
+      errorMessage:
+        message.match(/(KOMA_MAC_UNSUPPORTED|KOMA_RUNTIME_MISSING)$/)?.[1] ??
+        message,
     });
   } finally {
     comic?.dispose();

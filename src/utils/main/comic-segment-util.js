@@ -36,6 +36,7 @@ const detectComicConcurrency = () => {
   if (Number.isFinite(override) && override > 0) {
     return clampConcurrency(override);
   }
+  if (process.platform === "darwin") return 2;
   try {
     const result = spawnSync(
       "nvidia-smi",
@@ -69,20 +70,24 @@ const normalizeImageBytes = (image) => {
 };
 
 const resolveRuntime = ({ appPath, resourcesPath }) => {
+  const isMac = process.platform === "darwin";
+  const workerName = isMac ? "koma-layout-worker" : "koma-layout-worker.exe";
+  const cache = path.join(appPath, "assets", "koma-core");
+  const platformCache = path.join(cache, isMac ? "darwin-arm64" : "win32-x64");
   const roots = [
     path.join(resourcesPath, "koma-core"),
-    path.join(appPath, "assets", "koma-core", "win32-x64"),
-    path.join(appPath, "assets", "koma-core"),
+    platformCache,
+    ...(!isMac ? [cache] : []),
     path.resolve(appPath, "..", "koma-core", "artifacts", "bin"),
     path.resolve(appPath, "..", "koma", "runs", "layout", "bin"),
   ];
   const modelRoots = [
     path.join(resourcesPath, "koma-core", "models", "segment"),
-    path.join(appPath, "assets", "koma-core", "models", "segment"),
+    path.join(isMac ? platformCache : cache, "models", "segment"),
     path.resolve(appPath, "..", "koma-core", "models", "segment"),
   ];
   const workerPath = findFirstExisting(
-    roots.map((root) => path.join(root, "koma-layout-worker.exe"))
+    roots.map((root) => path.join(root, workerName))
   );
   const modelRoot = modelRoots.find(
     (root) =>
@@ -90,9 +95,7 @@ const resolveRuntime = ({ appPath, resourcesPath }) => {
       fs.existsSync(path.join(root, "PP-OCRv5_server_det.onnx"))
   );
   if (!workerPath || !modelRoot) {
-    throw new Error(
-      "koma-core Windows runtime is missing. Place the release package under assets/koma-core."
-    );
+    throw new Error("KOMA_RUNTIME_MISSING");
   }
   return {
     workerPath,
@@ -332,6 +335,17 @@ const createComicSegmentService = ({ appPath, resourcesPath, dataRoot }) => {
   const start = async ({ bookKey, runId, reset }) => {
     const normalizedKey = safeBookKey(bookKey);
     const normalizedRunId = safeRunId(runId);
+    if (process.platform === "darwin") {
+      const [major, minor] =
+        process.getSystemVersion?.().split(".").map(Number) ?? [];
+      if (
+        process.arch !== "arm64" ||
+        major < 13 ||
+        (major === 13 && minor < 4)
+      ) {
+        throw new Error("KOMA_MAC_UNSUPPORTED");
+      }
+    }
     const activeRunId = activeRunIds.get(normalizedKey);
     if (activeRunId && activeRunId !== normalizedRunId) {
       throw new Error("Comic segmentation task is stale");

@@ -16,6 +16,8 @@
   "Segmenting": "Segmenting",
   "Panels ready": "Panels ready",
   "Segmentation failed": "Segmentation failed",
+  "KOMA_MAC_UNSUPPORTED": "Comic segmentation requires the Apple Silicon version of the app and macOS 13.4 or later.",
+  "KOMA_RUNTIME_MISSING": "The koma-core runtime is missing. For local development, run yarn setup:koma.",
   "Comic segmentation is only supported for comic books": "Comic segmentation is only supported for comic books",
   "Cancelled": "Cancelled",
   "Cancel task": "Cancel task",

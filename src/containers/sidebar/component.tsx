@@ -425,31 +425,25 @@ const Sidebar = () => {
           <span className="icon-menu sidebar-list"></span>
         </div>
 
-        <div
-          className="logo-brand"
+        <img
+          src={
+            ConfigService.getReaderConfig("appSkin") === "night" ||
+            (ConfigService.getReaderConfig("appSkin") === "system" &&
+              ConfigService.getReaderConfig("isOSNight") === "yes")
+              ? isAuthed
+                ? logoDarkPro
+                : logoDark
+              : isAuthed
+              ? logoLightPro
+              : logoLight
+          }
+          alt="Koodo-koma Reader"
           onClick={() => {
             handleJump(getWebsiteUrl());
           }}
           style={isCollapsed ? { display: "none" } : {}}
-          aria-label="Koodo-koma Reader"
-        >
-          <img
-            src={
-              ConfigService.getReaderConfig("appSkin") === "night" ||
-              (ConfigService.getReaderConfig("appSkin") === "system" &&
-                ConfigService.getReaderConfig("isOSNight") === "yes")
-                ? isAuthed
-                  ? logoDarkPro
-                  : logoDark
-                : isAuthed
-                ? logoLightPro
-                : logoLight
-            }
-            alt="Koodo-koma Reader"
-            className="logo"
-          />
-          <span className="logo-koma">koma</span>
-        </div>
+          className="logo"
+        />
         <div
           className="side-menu-container-parent"
           style={isCollapsed ? { width: "70px" } : {}}

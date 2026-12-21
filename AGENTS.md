@@ -139,10 +139,10 @@ yarn rebuild
 
 - 分镜切分状态由 `useComicTaskStore` 按书籍 key 管理，与 `books` 主记录分离。
 - 书卡、列表、右键菜单、批量选择工具栏和任务抽屉共享同一份任务状态。任务入口位于“我的漫画”页面的列表头部，进行中的排队和切分任务会显示数量标记。
-- 任务界面支持排队、切分中、完成、失败和取消状态。`comicTaskRunner` 在渲染进程提取本地漫画页面，通过 `comic-segment-page` IPC 发送给 Electron 主进程，主进程调用 Windows x64 `koma-layout-worker.exe`，渲染进程根据 IPC 结果更新页数进度和错误信息。
+- 任务界面支持排队、切分中、完成、失败和取消状态。`comicTaskRunner` 在渲染进程提取本地漫画页面，通过 `comic-segment-page` IPC 发送给 Electron 主进程，主进程调用 Windows 的 `koma-layout-worker.exe` 或 macOS 的 `koma-layout-worker`，渲染进程根据 IPC 结果更新页数进度和错误信息。
 - 切分结果保存在 Electron 应用数据目录的 `comic-segmentation/<bookKey>/manifest.json` 中，页面图片只在 worker 处理期间写入临时目录。
-- `assets/koma-core/` 为本地缓存，不提交到 Git。开发时用 `yarn setup:koma` 准备资源。Windows 打包时由 `beforePack` 自动下载并校验，按 `win.extraResources` 中的文件清单提取和打包。升级时更新 `scripts/setup-koma.js` 中的版本和 SHA-256，并核对压缩包目录和文件清单。
-- 当前内核资源为 `koma-core` Windows x64 release v0.1.4，包含 DirectML 运行时并保留 CPU 回退，worker 通过 JSON Lines 协议复用进程处理页面。
+- `assets/koma-core/` 为本地缓存，不提交到 Git。开发时用 `yarn setup:koma` 准备资源。打包时由 `beforePack` 按目标平台和架构下载并校验，按 `win.extraResources` 或 `mac.extraResources` 的文件清单提取和打包。升级时更新 `scripts/setup-koma.js` 中对应平台的版本和 SHA-256，并核对压缩包目录和文件清单。
+- Windows x64 使用 `koma-core` v0.1.4（DirectML），macOS ARM64 使用 v0.1.5（macOS 13.4 起，Core ML，缓存于 `assets/koma-core/darwin-arm64/`）。两者均支持 CPU 回退，通过 JSON Lines 协议复用 worker 进程。Intel Mac 和 Linux 不打包分镜内核。
 - 切分期间 manifest 由 Electron 主进程按书籍保存在内存中，页面结果按索引合并并防抖写回磁盘，完成或取消时强制刷盘。
 - 每次执行和重试都会生成新的 `runId`，主进程只接受当前 `runId` 的页面、完成和取消消息，旧任务的迟到 IPC 会被丢弃。
 - 切分启动前逐页检查原始 rendition，每页必须恰好提供一张图片；检查失败时不启动 worker，也不写入部分 manifest。
@@ -164,7 +164,7 @@ yarn rebuild
 - Electron 显示名称为 `Koodo-koma Reader`，应用 ID 使用 `xyz.960960.koodo.koma`，与官方 Koodo 的 Windows 安装身份分开。
 - `main.js` 在创建 `electron-store` 前将 `userData` 固定到 `%APPDATA%/koodo-koma-reader`，自定义构建与官方版本分开保存数据库、设置、缓存和漫画切分结果。
 - Windows NSIS 安装器允许用户选择程序安装目录；程序数据仍保存到独立的 `%APPDATA%/koodo-koma-reader`，不写入安装目录。
-- Windows 图标使用 `assets/icons/icon.ico`，侧栏字标保留 Koodo 手写字形并添加橙色 `koma` 标记；对应 PNG 资源位于 `assets/icons/` 和 `public/`。
+- Windows 图标使用 `assets/icons/icon.ico`，对应 PNG 资源位于 `assets/icons/` 和 `public/`。侧栏左上角使用原版 Koodo 手写字标，保留深浅色和 Pro 版本。
 - `kookit-extra-browser.min.js` 当前内置的是测试云地址。由于 `kookit-extra` 源码不在本仓库，`src/utils/request/user.ts`、`reader.ts` 和 `thirdparty.ts` 在创建请求对象后将其 `baseUrl` 切换到正式云端，以保持登录、会员、阅读服务和第三方请求使用正式环境。
 
 ## 开发规范
