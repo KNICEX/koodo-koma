@@ -47,4 +47,8 @@ jobs:
             $options = @("--prerelease")
             $metadata = "dist/beta.yml"
           }
-          gh release create $tag $exe "$exe.blockmap" $metadata --repo $env:GITHUB_REPOSITORY --verify-tag --title "Koodo-koma Reader $tag" --notes-from-tag @options
+          git for-each-ref --format="%(contents)" "refs/tags/$tag" | Set-Content -Encoding utf8NoBOM dist/notes.md
+          if ($LASTEXITCODE -ne 0 -or !(Get-Content dist/notes.md -Raw).Trim()) {
+            throw "Missing release notes for $tag"
+          }
+          gh release create $tag $exe "$exe.blockmap" $metadata --repo $env:GITHUB_REPOSITORY --verify-tag --title "Koodo-koma Reader $tag" --notes-file dist/notes.md @options
