@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 const INVOKE_CHANNELS = new Set([
+  "check-app-update",
+  "install-app-update",
   "cancel-download-app",
   "discord-rpc-update",
   "discord-rpc-clear",
@@ -301,6 +303,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     homedir: () => nodeSync("os-homedir"),
   },
   runtime: {
+    canUpdate: process.argv.includes("--koma-updater"),
     platform: process.platform,
     windowsStore: process.windowsStore === true,
   },

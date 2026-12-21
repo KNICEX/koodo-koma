@@ -9,7 +9,7 @@
 </div>
 
 <h1 align="center">
-  Koodo Reader
+  Koodo-koma Reader
 </h1>
 
 <h3 align="center">
@@ -18,9 +18,11 @@
 
 <div align="center">
 
-[下载客户端](https://koodoreader.com/zh) | [在线预览](https://web.koodoreader.com) | [开发计划](https://koodoreader.com/zh/roadmap) | [帮助文档](https://koodoreader.com/zh/document) | [插件列表](https://koodoreader.com/zh/plugin)
+[下载 Windows x64 安装包](https://github.com/KNICEX/koodo-koma/releases/latest) | [上游项目](https://github.com/koodo-reader/koodo-reader) | [帮助文档](https://koodoreader.com/zh/document) | [插件列表](https://koodoreader.com/zh/plugin)
 
 </div>
+
+本分支从 v0.1.0 开始独立发布。使用过 2.5.1 测试版的用户请先退出阅读器，手动安装一次新版。以后可在「设置 → 关于」检查本仓库的更新。旧分镜没有阅读顺序时，请右键漫画选择「重试切分」。
 
 ## 预览
 
@@ -79,7 +81,9 @@
 
 ## 使用方法
 
-### 桌面端：[下载](https://koodoreader.com/zh/download)
+### [下载 Koodo-koma Reader 桌面版（Windows x64）](https://github.com/KNICEX/koodo-koma/releases/latest)
+
+以下平台和第三方安装方式由上游 Koodo Reader 提供。
 
 ### 网页版：[前往](https://web.koodoreader.com)
 

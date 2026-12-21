@@ -89,7 +89,7 @@ const initialManager = {
   viewMode: "card",
   isSortDisplay: false,
   isShowLoading: false,
-  isNewWarning: false,
+  availableUpdate: null as AppUpdateInfo | null,
   isDetailDialog: false,
   isLoadMore: false,
   isShowNew: false,
@@ -293,7 +293,6 @@ export type AppActionName =
   | "handleMode"
   | "handleNavLock"
   | "handleNewDialog"
-  | "handleNewWarning"
   | "handleNoteKey"
   | "handleNoteSortCode"
   | "handleNotes"
@@ -399,11 +398,11 @@ export const useAppStore = create<AppState>()((set, get) => {
       setManager({ isSortDisplay }),
     handleLoadingDialog: (isShowLoading: boolean) =>
       setManager({ isShowLoading }),
-    handleNewDialog: (isShowNew: boolean) => setManager({ isShowNew }),
+    handleNewDialog: (isShowNew: boolean, availableUpdate: AppUpdateInfo | null = null) =>
+      setManager({ isShowNew, availableUpdate }),
     handleSelectBook: (isSelectBook: boolean) => setManager({ isSelectBook }),
     handleSelectedBooks: (selectedBooks: string[]) =>
       setManager({ selectedBooks }),
-    handleNewWarning: (isNewWarning: boolean) => setManager({ isNewWarning }),
     handleShowSupport: (isShowSupport: boolean) =>
       setManager({ isShowSupport }),
     handleLoadMore: (isLoadMore: boolean) => setManager({ isLoadMore }),

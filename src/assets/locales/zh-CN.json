@@ -1,5 +1,8 @@
 {
   "Books": "全部图书",
+  "Update check failed": "检查更新失败",
+  "Restart and install": "重启并安装",
+  "Update installation failed": "安装更新失败",
   "My Comics": "我的漫画",
   "No comics yet": "还没有漫画",
   "Add books to comics manually from the book menu or selection toolbar.": "可以在书籍菜单或批量选择工具栏中手动加入漫画。",

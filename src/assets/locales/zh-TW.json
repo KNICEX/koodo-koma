@@ -1,5 +1,8 @@
 {
   "Books": "全部書籍",
+  "Update check failed": "檢查更新失敗",
+  "Restart and install": "重新啟動並安裝",
+  "Update installation failed": "安裝更新失敗",
   "Favorites": "我的最愛",
   "Notes": "我的筆記",
   "Highlights": "我的重點",

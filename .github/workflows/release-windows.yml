@@ -1,0 +1,50 @@
+name: Publish Windows x64
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'KNICEX/koodo-koma'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: yarn
+      - name: Match tag to application version
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -cne "v$version" -or $version -cnotmatch '^\d+\.\d+\.\d+(-beta\.\d+)?$') {
+            throw "Expected v$version (stable or beta.N)"
+          }
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: yarn typecheck
+      - run: yarn test
+      - run: yarn build
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+      - run: yarn electron-builder --win nsis --x64 --publish never
+      - run: node scripts/verify-windows-release.js dist
+      - name: Publish installer and update metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $exe = "dist/Koodo-koma-Reader-$($tag.Substring(1))-x64.exe"
+          $options = @("--latest")
+          $metadata = "dist/latest.yml"
+          if ($tag.Contains("-beta.")) {
+            $options = @("--prerelease")
+            $metadata = "dist/beta.yml"
+          }
+          gh release create $tag $exe "$exe.blockmap" $metadata --repo $env:GITHUB_REPOSITORY --verify-tag --title "Koodo-koma Reader $tag" --notes-from-tag @options

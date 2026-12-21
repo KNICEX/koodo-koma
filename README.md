@@ -10,7 +10,7 @@
 </div>
 
 <h1 align="center">
-  Koodo Reader
+  Koodo-koma Reader
 </h1>
 
 <h3 align="center">
@@ -18,9 +18,11 @@
 </h3>
 <div align="center">
 
-[Download](https://koodoreader.com/en) | [Preview](https://web.koodoreader.com) | [Roadmap](https://koodoreader.com/en/roadmap) | [Document](https://koodoreader.com/en/document) | [Plugins](https://koodoreader.com/en/plugin)
+[Download for Windows x64](https://github.com/KNICEX/koodo-koma/releases/latest) | [Upstream project](https://github.com/koodo-reader/koodo-reader) | [Documentation](https://koodoreader.com/en/document) | [Plugins](https://koodoreader.com/en/plugin)
 
 </div>
+
+This fork uses its own version numbers starting at v0.1.0. If you used the 2.5.1 test build, close the reader and install this release manually once. Future updates are available under Settings → About. For comics segmented before reading order was available, right-click the book and choose Retry segmentation.
 
 ## Preview
 
@@ -81,7 +83,9 @@
 
 ## Installation
 
-### Desktop version: [Download](https://koodoreader.com/en/download)
+### [Download Koodo-koma Reader for Windows x64](https://github.com/KNICEX/koodo-koma/releases/latest)
+
+The platforms and third-party installation methods below refer to upstream Koodo Reader.
 
 ### Web version：[Visit](https://web.koodoreader.com)
 

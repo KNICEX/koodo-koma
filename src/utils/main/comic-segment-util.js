@@ -76,8 +76,8 @@ const resolveRuntime = ({ appPath, resourcesPath }) => {
   const platformCache = path.join(cache, isMac ? "darwin-arm64" : "win32-x64");
   const roots = [
     path.join(resourcesPath, "koma-core"),
-    platformCache,
     ...(!isMac ? [cache] : []),
+    platformCache,
     path.resolve(appPath, "..", "koma-core", "artifacts", "bin"),
     path.resolve(appPath, "..", "koma", "runs", "layout", "bin"),
   ];
@@ -398,6 +398,7 @@ const createComicSegmentService = ({ appPath, resourcesPath, dataRoot }) => {
           width,
           height,
           panels: Array.isArray(body.panels) ? body.panels : [],
+          reading_order: body.reading_order,
         };
         return manifest.pages[pageIndex];
       });

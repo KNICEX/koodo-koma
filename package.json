@@ -1,7 +1,8 @@
 {
-  "name": "koodo-reader",
+  "name": "koodo-koma-reader",
   "main": "main.js",
-  "version": "2.5.1",
+  "version": "0.1.0",
+  "koodoVersion": "2.5.1",
   "description": "Koodo Reader is a cross-platform ebook reader",
   "author": {
     "name": "App by Troye",
@@ -11,7 +12,7 @@
     "node": ">=22.12.0",
     "npm": ">=6.0.0"
   },
-  "repository": "https://github.com/koodo-reader/koodo-reader",
+  "repository": "https://github.com/KNICEX/koodo-koma",
   "private": false,
   "resolutions": {
     "node-gyp": "^10.0.0"
@@ -35,6 +36,7 @@
     "electron-is-dev": "^1.1.0",
     "electron-log": "^5.4.3",
     "electron-store": "^8.0.1",
+    "electron-updater": "6.8.11",
     "fflate": "^0.8.2",
     "file-saver": "^2.0.5",
     "form-data": "4.0.4",
@@ -191,8 +193,8 @@
     },
     "publish": {
       "provider": "github",
-      "repo": "koodo-reader",
-      "owner": "koodo-reader"
+      "repo": "koodo-koma",
+      "owner": "KNICEX"
     },
     "buildDependenciesFromSource": false,
     "nodeGypRebuild": false,
@@ -432,7 +434,7 @@
       "backgroundColor": "transparent"
     },
     "nsis": {
-      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "artifactName": "Koodo-koma-Reader-${version}-${arch}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "buildUniversalInstaller": false,

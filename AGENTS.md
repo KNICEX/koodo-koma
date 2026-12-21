@@ -142,7 +142,7 @@ yarn rebuild
 - 任务界面支持排队、切分中、完成、失败和取消状态。`comicTaskRunner` 在渲染进程提取本地漫画页面，通过 `comic-segment-page` IPC 发送给 Electron 主进程，主进程调用 Windows 的 `koma-layout-worker.exe` 或 macOS 的 `koma-layout-worker`，渲染进程根据 IPC 结果更新页数进度和错误信息。
 - 切分结果保存在 Electron 应用数据目录的 `comic-segmentation/<bookKey>/manifest.json` 中，页面图片只在 worker 处理期间写入临时目录。
 - `assets/koma-core/` 为本地缓存，不提交到 Git。开发时用 `yarn setup:koma` 准备资源。打包时由 `beforePack` 按目标平台和架构下载并校验，按 `win.extraResources` 或 `mac.extraResources` 的文件清单提取和打包。升级时更新 `scripts/setup-koma.js` 中对应平台的版本和 SHA-256，并核对压缩包目录和文件清单。
-- Windows x64 使用 `koma-core` v0.1.4（DirectML），macOS ARM64 使用 v0.1.5（macOS 13.4 起，Core ML，缓存于 `assets/koma-core/darwin-arm64/`）。两者均支持 CPU 回退，通过 JSON Lines 协议复用 worker 进程。Intel Mac 和 Linux 不打包分镜内核。
+- Windows x64 使用 `koma-core` v0.1.6（DirectML），macOS ARM64 使用 v0.1.5（macOS 13.4 起，Core ML，缓存于 `assets/koma-core/darwin-arm64/`）。两者均支持 CPU 回退，通过 JSON Lines 协议复用 worker 进程。Intel Mac 和 Linux 不打包分镜内核。
 - 切分期间 manifest 由 Electron 主进程按书籍保存在内存中，页面结果按索引合并并防抖写回磁盘，完成或取消时强制刷盘。
 - 每次执行和重试都会生成新的 `runId`，主进程只接受当前 `runId` 的页面、完成和取消消息，旧任务的迟到 IPC 会被丢弃。
 - 切分启动前逐页检查原始 rendition，每页必须恰好提供一张图片；检查失败时不启动 worker，也不写入部分 manifest。
@@ -155,7 +155,8 @@ yarn rebuild
 - `ComicPanelReader` 通过本地 IPC 读取分镜 manifest，并通过原始 EPUB/MOBI 的 rendition 按页读取页面图片，按当前页逐步叠加渲染分镜。
 - 分镜云端同步只上传每本书的 `manifest.json`，页面图片是切分期间的临时文件，不参与云端同步。
 - manifest 通过 `updated_at` 时间戳比较本地与云端版本，较新的已完成版本覆盖较旧版本，旧 manifest 没有时间戳时使用本地文件修改时间兼容。
-- 分镜数组由前端按多边形包围盒和分隔位置递归排序。存在未被分镜跨过的 Y 轴分隔位置时，先按从上到下分组；相接边界也可作为分隔位置，明显重叠的分镜才会阻断分组。大分镜跨行导致 Y 轴无法分组时，再按 X 轴分组，RTL 从右到左、LTR 从左到右，并继续递归处理。默认 RTL，LTR 方向按书籍保存在 `comicPanelReadingLTRBooks`。
+- 分镜阅读顺序由 `koma-core` 提供。主进程将原始 `panels` 和 `body.reading_order` 一起保存到 manifest 的对应页。阅读器校验并应用从零开始的索引数组，不自行推算顺序。默认使用 `rtl`，按书籍保存在 `comicPanelReadingLTRBooks` 中的书使用 `ltr`。
+- 旧分镜缺少阅读顺序时不自动补算。可在 Windows 上使用 v0.1.6 重新切分，生成并保存双向索引。macOS v0.1.5 不能生成顺序，可以读取同步来的索引。索引不可用或无效时保留原数组顺序。
 - `next` / `prev` 先在当前页面追加或收回分镜，当前页完成后才进入上一页或下一页；分镜阅读按原书页索引写入整体百分比，重新打开页面时从当前页第一个分镜开始；未完成切分的漫画点击开关会提示先切分。
 - 分镜阅读翻页时，页面图片必须与当前页索引匹配；新页图片加载期间保持分镜阅读层覆盖，避免旧页或底层阅读页闪现。
 
@@ -166,6 +167,13 @@ yarn rebuild
 - Windows NSIS 安装器允许用户选择程序安装目录；程序数据仍保存到独立的 `%APPDATA%/koodo-koma-reader`，不写入安装目录。
 - Windows 图标使用 `assets/icons/icon.ico`，对应 PNG 资源位于 `assets/icons/` 和 `public/`。侧栏左上角使用原版 Koodo 手写字标，保留深浅色和 Pro 版本。
 - `kookit-extra-browser.min.js` 当前内置的是测试云地址。由于 `kookit-extra` 源码不在本仓库，`src/utils/request/user.ts`、`reader.ts` 和 `thirdparty.ts` 在创建请求对象后将其 `baseUrl` 切换到正式云端，以保持登录、会员、阅读服务和第三方请求使用正式环境。
+
+## Windows 自动更新与发布
+
+- Koodo-koma 独立使用 `package.json` 的 `version`，从 0.1.0 起。登录接口使用 `koodoVersion` 表示上游兼容版本。旧 2.5.1 测试包需要手动安装一次新版。
+- 仅 Windows x64 NSIS 安装版启用 `electron-updater`，更新来源固定为 `KNICEX/koodo-koma` 的 GitHub Releases。启动时按通知设置检查，也可以从「设置 → 关于」手动检查。默认正式版，开发频道同时接受 beta 预发布。下载和重启安装分别确认，普通退出不安装。
+- 主进程处理 `check-app-update`、`update-win-app`、`cancel-download-app`、`install-app-update`，只接受主窗口顶层页面请求。下载目标由更新元数据决定，渲染进程不能传入下载地址或可执行路径。安装包文件名必须为 `Koodo-koma-Reader-<version>-x64.exe`。
+- 经用户授权后，推送与 `version` 匹配的 `vX.Y.Z` 或 `vX.Y.Z-beta.N` 标签触发 `.github/workflows/release-windows.yml`。建议用附注标签写更新日志。工作流运行测试并验证安装包、内核和更新源，然后一起发布 exe、blockmap 和 `latest.yml` 或 `beta.yml`。本地用 `yarn release --win nsis --x64 --publish never` 构建，用 `node scripts/verify-windows-release.js dist` 校验。
 
 ## 开发规范
 

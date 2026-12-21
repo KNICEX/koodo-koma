@@ -10,18 +10,42 @@ import {
   getWebsiteLang,
   getWebsiteUrl,
   openExternalUrl,
+  openInBrowser,
 } from "../../../utils/common";
 import copyTextToClipboard from "copy-text-to-clipboard";
 import { isElectron } from "react-device-detect";
-import { checkDeveloperUpdate } from "../../../utils/request/common";
-
-declare var window: any;
+import { checkAppUpdate } from "../../../utils/request/common";
+import { useAppStore } from "../../../store/useAppStore";
 
 const AboutSetting = () => {
   const { t } = useTranslation();
+  const handleSetting = useAppStore((s) => s.handleSetting);
+  const handleNewDialog = useAppStore((s) => s.handleNewDialog);
+  const canUpdate = window.electronAPI?.runtime.canUpdate;
   const [updateChannel, setUpdateChannel] = useState(
-    ConfigService.getReaderConfig("updateChannel")
+    ConfigService.getReaderConfig("updateChannel") === "dev" ? "dev" : "stable"
   );
+
+  const checkUpdate = async () => {
+    if (!canUpdate) {
+      openInBrowser(packageJson.repository + "/releases");
+      return;
+    }
+    const id = "checking_update";
+    toast.loading(t("Checking for update") + "...", { id });
+    try {
+      const update = await checkAppUpdate();
+      if (!update) {
+        toast.success(t("You are using the latest version"), { id });
+        return;
+      }
+      toast.dismiss(id);
+      handleSetting(false);
+      handleNewDialog(true, update);
+    } catch {
+      toast.error(t("Update check failed"), { id });
+    }
+  };
 
   return (
     <>
@@ -34,33 +58,7 @@ const AboutSetting = () => {
             <span
               className="change-location-button"
               style={{ marginLeft: "10px", cursor: "pointer" }}
-              onClick={async () => {
-                toast.loading(t("Checking for update") + "...", {
-                  id: "checking_update",
-                });
-                let res = await checkDeveloperUpdate();
-                const newVersion = res.version;
-                if (newVersion === packageJson.version) {
-                  toast.success(t("You are using the latest version"), {
-                    id: "checking_update",
-                  });
-                } else {
-                  toast.success(
-                    t("A new version is available") + ": " + newVersion,
-                    {
-                      id: "checking_update",
-                    }
-                  );
-                  setTimeout(() => {
-                    openExternalUrl(
-                      getWebsiteUrl() +
-                        getWebsiteLang() +
-                        "/download" +
-                        "?version=developer"
-                    );
-                  }, 1000);
-                }
-              }}
+              onClick={checkUpdate}
             >
               <Trans>Check for update</Trans>
             </span>
@@ -73,39 +71,29 @@ const AboutSetting = () => {
         <span
           className="change-location-button"
           onClick={() => {
-            openExternalUrl(getWebsiteUrl() + getWebsiteLang() + "/changelog");
+            openInBrowser(packageJson.repository + "/releases");
           }}
         >
           <Trans>Visit</Trans>
         </span>
       </div>
-      <div className="setting-dialog-new-title">
-        <Trans>Select update channel</Trans>
-        <select
-          name=""
-          className="lang-setting-dropdown"
-          value={updateChannel}
-          onChange={(event) => {
-            ConfigService.setReaderConfig("updateChannel", event.target.value);
-            setUpdateChannel(event.target.value);
-            toast.success(t("Change successful"));
-          }}
-        >
-          {[
-            { value: "", label: "Please select" },
-            { value: "dev", label: "Developer version" },
-            { value: "stable", label: "Stable version" },
-          ].map((item) => (
-            <option
-              value={item.value}
-              key={item.value}
-              className="lang-setting-option"
-            >
-              {t(item.label)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {canUpdate && (
+        <div className="setting-dialog-new-title">
+          <Trans>Select update channel</Trans>
+          <select
+            className="lang-setting-dropdown"
+            value={updateChannel}
+            onChange={(event) => {
+              ConfigService.setReaderConfig("updateChannel", event.target.value);
+              setUpdateChannel(event.target.value);
+              toast.success(t("Change successful"));
+            }}
+          >
+            <option value="stable">{t("Stable version")}</option>
+            <option value="dev">{t("Developer version")}</option>
+          </select>
+        </div>
+      )}
       {isElectron && (
         <div className="setting-dialog-new-title">
           <Trans>Get debug logs</Trans>
@@ -241,7 +229,7 @@ const AboutSetting = () => {
         <span
           className="change-location-button"
           onClick={() => {
-            openExternalUrl("https://github.com/koodo-reader/koodo-reader");
+            openExternalUrl(packageJson.repository);
           }}
         >
           <Trans>Visit</Trans>

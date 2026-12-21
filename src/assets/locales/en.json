@@ -1,5 +1,8 @@
 {
   "Books": "Books",
+  "Update check failed": "Could not check for updates",
+  "Restart and install": "Restart and install",
+  "Update installation failed": "Could not install the update",
   "My Comics": "My Comics",
   "No comics yet": "No comics yet",
   "Add books to comics manually from the book menu or selection toolbar.": "Add books to comics manually from the book menu or selection toolbar.",

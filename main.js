@@ -178,7 +178,13 @@ let chatWindow;
 let dbConnection = {};
 let syncUtilCache = {};
 let pickerUtilCache = {};
-let downloadRequest = null;
+const canUpdate =
+  app.isPackaged &&
+  process.platform === "win32" &&
+  process.arch === "x64" &&
+  !process.windowsStore &&
+  !process.env.PORTABLE_EXECUTABLE_FILE;
+let appUpdater;
 
 const RESIZE_THROTTLE_MS = 300;
 
@@ -400,6 +406,7 @@ let options = {
   minHeight: 100,
   webPreferences: {
     webSecurity: !isDev,
+    additionalArguments: canUpdate ? ["--koma-updater"] : [],
     nodeIntegration: false,
     contextIsolation: true,
     preload: path.join(__dirname, "preload.js"),
@@ -992,106 +999,41 @@ const createMainWin = () => {
       stream.on("end", () => resolve(hash.digest("hex")));
     });
   });
-  ipcMain.handle("cancel-download-app", (event, arg) => {
-    // Implement cancellation logic here
-    // Note: In this example, we are not keeping a reference to the request,
-    // so we cannot actually abort it. This is a placeholder for demonstration.
-    if (downloadRequest) {
-      downloadRequest.abort();
-      downloadRequest = null;
+  const getUpdater = (event) => {
+    if (
+      !canUpdate ||
+      !mainWin ||
+      event.sender !== mainWin.webContents ||
+      event.senderFrame !== event.sender.mainFrame
+    ) {
+      throw new Error("App updates unavailable");
     }
-    event.returnValue = "cancelled";
-  });
+    if (!appUpdater) {
+      const { createAppUpdater } = require("./src/utils/main/app-update");
+      appUpdater = createAppUpdater(require("electron-updater").autoUpdater, (percent) => {
+        if (mainWin && !mainWin.isDestroyed()) {
+          mainWin.webContents.send("download-app-progress", percent);
+        }
+      });
+    }
+    return appUpdater;
+  };
+  ipcMain.handle("check-app-update", (event, channel) =>
+    getUpdater(event).check(channel)
+  );
+  ipcMain.handle("update-win-app", (event, version) =>
+    getUpdater(event).download(version)
+  );
+  ipcMain.handle("cancel-download-app", (event) => getUpdater(event).cancel());
+  ipcMain.handle("install-app-update", (event, version) =>
+    getUpdater(event).install(version)
+  );
   // Discord RPC handlers
   ipcMain.handle("discord-rpc-update", async (event, config) => {
     await setDiscordActivity(config);
   });
   ipcMain.handle("discord-rpc-clear", async (event) => {
     await clearDiscordActivity();
-  });
-  ipcMain.handle("update-win-app", (event, config) => {
-    let fileName = `koodo-koma-reader-installer.exe`;
-    let supportedArchs = ["x64", "ia32", "arm64"];
-    //get system arch
-    let arch = os.arch();
-    if (!supportedArchs.includes(arch)) {
-      return false;
-    }
-
-    // TODO: Configure the Koodo-koma release URL before enabling in-app updates.
-    let url = "";
-    if (!url) {
-      console.warn("Windows updater URL is not configured");
-      return false;
-    }
-    const https = require("https");
-    const { spawn } = require("child_process");
-    const file = fs.createWriteStream(path.join(app.getPath("temp"), fileName));
-    downloadRequest = https.get(url, (res) => {
-      const totalSize = parseInt(res.headers["content-length"], 10);
-      let downloadedSize = 0;
-      res.on("data", (chunk) => {
-        downloadedSize += chunk.length;
-        const progress = ((downloadedSize / totalSize) * 100).toFixed(2);
-        const downloadedMB = (downloadedSize / 1024 / 1024).toFixed(2);
-        const totalMB = (totalSize / 1024 / 1024).toFixed(2);
-        if (!mainWin || mainWin.isDestroyed()) return;
-        mainWin.webContents.send("download-app-progress", {
-          progress,
-          downloadedMB,
-          totalMB,
-        });
-      });
-      // 取消下载或网络中断时，res 的 error 事件无人处理会让主进程崩溃
-      res.on("error", (err) => {
-        console.error("下载更新包失败:", err.message);
-        file.destroy();
-      });
-      file.on("error", (err) => {
-        console.error("写入更新包失败:", err.message);
-      });
-
-      res.pipe(file);
-      file.on("finish", () => {
-        console.info("\n下载完成！");
-        file.close();
-
-        let updateExePath = path.join(app.getPath("temp"), fileName);
-        if (!fs.existsSync(updateExePath)) {
-          console.error("更新包不存在:", updateExePath);
-          return;
-        }
-        // 验证文件可执行性
-        try {
-          fs.accessSync(updateExePath, fs.constants.X_OK);
-          console.info("更新包可执行性验证通过");
-        } catch (err) {
-          console.error("更新包不可执行:", err.message);
-          return;
-        }
-        try {
-          // 先退出应用，再启动安装程序，避免文件锁定导致覆盖安装失败
-          app.once("will-quit", () => {
-            const child = spawn(updateExePath, [], {
-              stdio: "ignore",
-              detached: true,
-              shell: true,
-              windowsHide: false,
-            });
-            child.unref();
-          });
-          app.quit();
-        } catch (err) {
-          console.error(`spawn 执行异常: ${err.message}`);
-        }
-      });
-    });
-    // 请求本身失败（断网、取消下载）时同样不能让 error 事件冒泡到主进程
-    downloadRequest.on("error", (err) => {
-      console.error("请求更新包失败:", err.message);
-      file.destroy();
-    });
-    return true;
   });
   ipcMain.handle("open-book", (event, config) => {
     let { url, isMergeWord, isAutoFullscreen, isAutoMaximize, isPreventSleep } =
@@ -2553,11 +2495,7 @@ app.on("ready", async () => {
 app.on("before-quit", () => {
   isQuitting = true;
   comicSegmentService.stopAll();
-  // 退出时中止还在进行的更新包下载，避免响应回调继续访问已销毁的主窗口
-  if (downloadRequest) {
-    downloadRequest.destroy();
-    downloadRequest = null;
-  }
+  appUpdater?.cancel();
   customVoiceSandbox.dispose();
   destroyDiscordRPC();
 });

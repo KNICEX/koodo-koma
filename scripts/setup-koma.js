@@ -6,10 +6,10 @@ const { build } = require("../package.json");
 
 const releases = {
   win32: {
-    version: "v0.1.4",
+    version: "v0.1.6",
     target: "windows-x86_64",
-    sha256: "9e2870b69d4dce74aa3fdcc70135750146428aa239736dd99b6333c3a17eb576",
-    prefix: "koma-core-v014/",
+    sha256: "af753a96a3e1bb0066f452f35e66f13da0c211e0a701fcdd985833b21154d154",
+    prefix: "koma-core/",
     resources: build.win.extraResources,
   },
   darwin: {

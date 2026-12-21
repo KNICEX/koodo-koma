@@ -17,11 +17,12 @@ const CN_PUBLIC_URL = "https://api.koodoreader.cn";
 export const getPublicUrl = () => {
   return getServerRegion() === "china" ? CN_PUBLIC_URL : PUBLIC_URL;
 };
-export const checkDeveloperUpdate = async () => {
-  let res = await axios.get(
-    getPublicUrl() + `/api/update_dev?name=${navigator.language}`
+export const checkAppUpdate = () => {
+  const channel = ConfigService.getReaderConfig("updateChannel");
+  return window.electronAPI.invoke<AppUpdateInfo | null>(
+    "check-app-update",
+    channel === "dev" ? "dev" : "stable"
   );
-  return res.data.log;
 };
 export const uploadFile = async (url: string, file: any) => {
   return new Promise<boolean>((resolve) => {
@@ -35,12 +36,6 @@ export const uploadFile = async (url: string, file: any) => {
         resolve(false);
       });
   });
-};
-export const checkStableUpdate = async () => {
-  let res = await axios.get(
-    getPublicUrl() + `/api/update?name=${navigator.language}`
-  );
-  return res.data.log;
 };
 export const handleExitApp = async () => {
   toast.error(i18n.t("Authorization failed, please login again"));

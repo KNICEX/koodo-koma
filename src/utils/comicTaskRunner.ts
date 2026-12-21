@@ -168,8 +168,7 @@ export const runComicTask = async (task: ComicTask) => {
     const savedManifest = await comicApi.invoke<{
       pages?: unknown[];
       workerConcurrency?: number;
-    }>("comic-segment-manifest", task.bookKey);
-    await comicApi.invoke("comic-segment-start", {
+    }>("comic-segment-start", {
       bookKey: task.bookKey,
       runId: task.runId,
       reset: task.status !== "running",

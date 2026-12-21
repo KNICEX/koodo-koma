@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfigService } from "../../assets/lib/kookit-extra-browser.min";
 import { useAppStore } from "../../store/useAppStore";
-import { sortPanels } from "./readingOrder";
+import { panelsInReadingOrder } from "./readingOrder";
 import "./comicPanelReader.css";
 
 interface PanelPoint {
@@ -20,6 +20,7 @@ interface ComicPanelPage {
   width: number;
   height: number;
   panels: ComicPanel[];
+  reading_order?: Record<PanelReadingDirection, number[]>;
 }
 
 interface ComicPackageManifest {
@@ -37,20 +38,19 @@ const getPagePanels = (
   page: ComicPanelPage,
   direction: PanelReadingDirection
 ) => {
-  const panels =
-    page.panels.length > 0
-      ? page.panels
-      : [
-          {
-            points: [
-              { x: 0, y: 0 },
-              { x: page.width, y: 0 },
-              { x: page.width, y: page.height },
-              { x: 0, y: page.height },
-            ],
-          },
-        ];
-  return sortPanels(panels, direction);
+  if (page.panels.length) {
+    return panelsInReadingOrder(page.panels, page.reading_order?.[direction]);
+  }
+  return [
+    {
+      points: [
+        { x: 0, y: 0 },
+        { x: page.width, y: 0 },
+        { x: page.width, y: page.height },
+        { x: 0, y: page.height },
+      ],
+    },
+  ];
 };
 
 const getPanelClipPath = (

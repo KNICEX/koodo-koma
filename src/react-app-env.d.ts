@@ -28,6 +28,12 @@ interface ElectronFileAPI {
   };
 }
 
+interface AppUpdateInfo {
+  version: string;
+  notes: string;
+  downloaded: boolean;
+}
+
 interface ElectronAPI {
   invoke<T = any>(channel: string, ...args: unknown[]): Promise<T>;
   send(channel: string, ...args: unknown[]): void;
@@ -46,7 +52,7 @@ interface ElectronAPI {
     posix: { join(...parts: string[]): string };
   };
   os: { platform(): string; homedir(): string };
-  runtime: { platform: string; windowsStore: boolean };
+  runtime: { platform: string; windowsStore: boolean; canUpdate: boolean };
   crypto: { md5(data: ArrayBuffer | ArrayBufferView): string; partialMd5(path: string): Promise<string>; fileMd5(path: string): Promise<string> };
   shell: { openExternal(url: string): Promise<void> };
   clipboard: { readText(): string };

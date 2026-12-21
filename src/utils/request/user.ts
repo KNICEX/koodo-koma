@@ -81,7 +81,7 @@ export const loginRegister = async (service: string, code: string) => {
     locale: navigator.language,
     os_version: getOsVersionNumber(),
     device_uuid: await TokenService.getFingerprint(),
-    app_version: packageJson.version,
+    app_version: packageJson.koodoVersion,
   });
   if (response.code === 200) {
     await TokenService.setToken("is_authed", "yes");
