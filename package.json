@@ -1,7 +1,7 @@
 {
   "name": "koodo-koma-reader",
   "main": "main.js",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "koodoVersion": "2.5.1",
   "description": "Koodo Reader is a cross-platform ebook reader",
   "author": {

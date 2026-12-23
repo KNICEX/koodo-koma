@@ -1,14 +1,12 @@
-name: Publish Windows x64
+name: Build and release Windows x64
 
-on:
-  push:
-    tags: ["v*"]
+on: workflow_dispatch
 
 permissions:
   contents: write
 
 jobs:
-  publish:
+  build:
     if: github.repository == 'KNICEX/koodo-koma'
     runs-on: windows-2022
     timeout-minutes: 35
@@ -22,6 +20,7 @@ jobs:
           node-version: 22
           cache: yarn
       - name: Match tag to application version
+        if: github.ref_type == 'tag'
         run: |
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           if ($env:GITHUB_REF_NAME -cne "v$version" -or $version -cnotmatch '^\d+\.\d+\.\d+(-beta\.\d+)?$') {
@@ -35,7 +34,15 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
       - run: yarn electron-builder --win nsis --x64 --publish never
       - run: node scripts/verify-windows-release.js dist
+      - name: Upload Windows test installer
+        if: github.ref_type == 'branch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Koodo-koma-Windows-x64
+          path: dist/Koodo-koma-Reader-*-x64.exe
+          if-no-files-found: error
       - name: Publish installer and update metadata
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

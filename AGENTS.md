@@ -173,7 +173,7 @@ yarn rebuild
 - Koodo-koma 独立使用 `package.json` 的 `version`，从 0.1.0 起。登录接口使用 `koodoVersion` 表示上游兼容版本。旧 2.5.1 测试包需要手动安装一次新版。
 - 仅 Windows x64 NSIS 安装版启用 `electron-updater`，更新来源固定为 `KNICEX/koodo-koma` 的 GitHub Releases。启动时按通知设置检查，也可以从「设置 → 关于」手动检查。默认正式版，开发频道同时接受 beta 预发布。下载和重启安装分别确认，普通退出不安装。
 - 主进程处理 `check-app-update`、`update-win-app`、`cancel-download-app`、`install-app-update`，只接受主窗口顶层页面请求。下载目标由更新元数据决定，渲染进程不能传入下载地址或可执行路径。安装包文件名必须为 `Koodo-koma-Reader-<version>-x64.exe`。
-- 经用户授权后，推送与 `version` 匹配的 `vX.Y.Z` 或 `vX.Y.Z-beta.N` 标签触发 `.github/workflows/release-windows.yml`。建议用附注标签写更新日志。工作流运行测试并验证安装包、内核和更新源，然后一起发布 exe、blockmap 和 `latest.yml` 或 `beta.yml`。本地用 `yarn release --win nsis --x64 --publish never` 构建，用 `node scripts/verify-windows-release.js dist` 校验。
+- `.github/workflows/release-windows.yml` 仅手动触发。选择分支时只上传 Windows x64 测试安装包到 Actions Artifacts。发布须经用户授权，先推送与 `version` 匹配的 `vX.Y.Z` 或 `vX.Y.Z-beta.N` 标签，再以该标签手动运行工作流，例如 `gh workflow run release-windows.yml --ref v0.1.1`。建议用附注标签写更新日志。工作流运行测试并验证安装包、内核和更新源，然后一起发布 exe、blockmap 和 `latest.yml` 或 `beta.yml`。本地用 `yarn release --win nsis --x64 --publish never` 构建，用 `node scripts/verify-windows-release.js dist` 校验。
 
 ## 开发规范
 
