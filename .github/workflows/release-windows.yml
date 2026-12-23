@@ -32,6 +32,11 @@ jobs:
       - run: yarn build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+      - name: Cache Windows x64 koma-core
+        uses: actions/cache@v5
+        with:
+          path: assets/koma-core
+          key: koma-core-windows-x64-${{ hashFiles('scripts/setup-koma.js') }}
       - run: yarn electron-builder --win nsis --x64 --publish never
       - run: node scripts/verify-windows-release.js dist
       - name: Upload Windows test installer
